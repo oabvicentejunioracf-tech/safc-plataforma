@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFC Platform</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', 'Segoe UI', Tahoma, sans-serif; }
+        body { display: flex; height: 100vh; background-color: #f8f5ef; overflow: hidden; }
+
+        /* --- NOVA SIDEBAR PREMIUM --- */
+        .sidebar { width: 280px; background-color: #050505; color: #ffffff; display: flex; flex-direction: column; flex-shrink: 0; box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
+        .sidebar-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid #1a1a1a; margin-bottom: 10px; }
+        .logo-img { max-width: 150px; background-color: #ffffff; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+        .nome-escritorio { color: #c89145; font-size: 20px; font-weight: 900; outline: none; cursor: text; text-transform: uppercase; letter-spacing: 1.5px;}
+        
+        .sidebar-menu { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 0; }
+        
+        .nav-item { padding: 15px 25px; color: #a0a0a0; cursor: pointer; display: flex; align-items: center; gap: 15px; transition: all 0.3s ease; font-size: 14px; font-weight: 600; border-left: 4px solid transparent; text-transform: uppercase; letter-spacing: 0.5px; }
+        .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+        
+        /* Efeito Hover na Sidebar */
+        .nav-item:hover { color: #c89145; background-color: #121212; padding-left: 30px; border-left-color: #444; }
+        .nav-item.ativo { color: #c89145; font-weight: 900; border-left: 4px solid #c89145; background-color: #111111; }
+        
+        /* Rodapé com Perfil do Usuário */
+        .sidebar-footer { padding: 20px; border-top: 1px solid #1a1a1a; display: flex; align-items: center; gap: 15px; background: #0a0a0a; }
+        .sidebar-footer img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #c89145; }
+        .sidebar-footer-info { display: flex; flex-direction: column; }
+        .sidebar-footer-info span { font-size: 13px; font-weight: 700; color: #fff; }
+        .sidebar-footer-info small { font-size: 10px; color: #c89145; text-transform: uppercase; font-weight: 600; margin-top: 3px; }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
+        .aba { display: none; }
+        .aba.ativa { display: block; }
+
+        /* ESTILOS ESPECÍFICOS DO FORMULÁRIO (PADRÃO PRINT) */
+        .form-container { background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e4ddd2; display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
+        .photo-area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .photo-placeholder { width: 150px; height: 150px; background: #ddd; border-radius: 50%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+        .fields-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .full-width { grid-column: span 4; }
+        .span-2 { grid-column: span 2; }
+        .span-1 { grid-column: span 1; }
+        
+        /* STATUS E HISTÓRICO */
+        .status-panel { grid-column: span 4; background: #fdf2f2; border: 1px solid #ecc; padding: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .status-alert { color: #d9534f; font-weight: bold; }
+        .log-area { background: #f9f9f9; padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-top: 20px; max-height: 150px; overflow-y: auto; font-size: 12px; }
+        .section-title { grid-column: span 4; margin-top: 15px; margin-bottom: 5px; font-size: 14px; color: #c89145; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+
+        label { display: block; font-size: 11px; font-weight: bold; color: #555; text-transform: uppercase; margin-bottom: 2px; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        .action-bar { margin-top: 20px; display: flex; gap: 10px; }
+        .btn { padding: 10px 25px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        .btn-black { background: #000; color: #fff; }
+        .btn-black:hover { background: #222; }
+        .btn-gray { background: #ddd; color: #333; }
+        .btn-gray:hover { background: #ccc; }
+        .btn-whatsapp { background: #25D366; color: #fff; }
+        
+        .sub-nav { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 5px; overflow-x: auto; white-space: nowrap; }
+        .sub-nav span { font-size: 12px; font-weight: bold; color: #555; cursor: pointer; padding: 5px; transition: color 0.2s; }
+        .sub-nav span:hover { color: #c89145; }
+        .sub-nav span.active { border-bottom: 2px solid #c89145; color: #000; }
+        .sub-nav span.disabled { color: #bbb; cursor: not-allowed; }
+
+        .search-container { background: #fff; padding: 30px; border-radius: 8px; border: 1px solid #e4ddd2; text-align: center; margin-bottom: 20px; }
+        
+        .model-list { list-style: none; padding: 0; margin-top: 20px; }
+        .model-list li { background: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .model-upload-box { border: 2px dashed #ccc; padding: 40px; text-align: center; background: #fafafa; border-radius: 8px; cursor: pointer; margin-top: 20px; }
+        .model-upload-box:hover { border-color: #c89145; background: #fffdfa; }
+
+        .process-list li { border-left: 4px solid #c89145; }
+        .process-badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; background: #eef; color: #333; }
+        .process-badge.ativo { background: #d4edda; color: #155724; }
+        
+        .input-with-icon { display: flex; gap: 5px; align-items: center; }
+        .input-with-icon input { flex-grow: 1; }
+        .icon-btn { background: #ddd; border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        
+        /* Cards Financeiros e Dashboard */
+        .fin-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .fin-card { background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eee; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.2s;}
+        .fin-card:hover { transform: translateY(-5px); }
+        .fin-card h4 { margin: 0 0 10px 0; font-size: 12px; color: #666; text-transform: uppercase; }
+        .fin-card .value { font-size: 24px; font-weight: bold; }
+        .val-positive { color: #28a745; }
+        .val-negative { color: #dc3545; }
+        .val-neutral { color: #17a2b8; }
+        .align-bottom { align-self: end; }
+
+        /* Estilos específicos Agenda e Tarefas */
+        .task-card { border-left: 4px solid #c89145; background: #fff; padding: 15px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer;}
+        .task-card:hover { background-color: #fcfcfc; }
+        .task-card.urgente { border-left-color: #d9534f; }
+        .task-card.concluida { border-left-color: #28a745; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="logo.jpg" width="159" height="160" alt="" onerror="this.style.display='none'">
+            <div id="nomeEscritorio" class="nome-escritorio" contenteditable="true"> SAFC Platform </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <div class="nav-item ativo" onclick="mudarAba('painel', this)" id="menu_painel">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </div>
+            <div class="nav-item" onclick="mudarAba('agenda', this)" id="menu_agenda">
+                <i class="fa-regular fa-calendar-days"></i> Agenda
+            </div>
+            <div class="nav-item" onclick="mudarAba('tarefas', this)" id="menu_tarefas">
+                <i class="fa-solid fa-list-check"></i> Tarefas
+            </div>
+            <div class="nav-item" onclick="mudarAba('clientes', this)" id="menu_clientes">
+                <i class="fa-solid fa-users"></i> Clientes
+            </div>
+            <div class="nav-item nav-aba-processos" onclick="mudarAba('processos', this)" id="menu_processos">
+                <i class="fa-solid fa-gavel"></i> Processos
+            </div>
+            <div class="nav-item" onclick="acessarFinanceiro(this)" id="menu_financeiro">
+                <i class="fa-solid fa-money-bill-trend-up"></i> Financeiro
+            </div>
+            <div class="nav-item" onclick="acessarEquipe(this)" id="menu_equipe">
+                <i class="fa-solid fa-user-tie"></i> Equipe
+            </div>
+            <div class="nav-item" onclick="acessarConfiguracoes(this)" id="menu_configuracoes">
+                <i class="fa-solid fa-gear"></i> Configurações
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <img src="VICENTE.jpeg" alt="Foto Usuário" id="fotoUsuarioLogado">
+            <div class="sidebar-footer-info">
+                <span id="nomeUsuarioLogado">Vicente Júnior</span>
+                <small>Sócio Administrador</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="painel" class="aba ativa">
+            <div style="margin-bottom: 25px;">
+                <h1 id="saudacao">Bem-vindo(a)!</h1>
+                <p id="data-hoje" style="color: #666; font-size: 14px; margin-top: 5px; font-weight: 600;"></p>
+            </div>
+
+            <div class="fin-cards">
+                <div class="fin-card" style="border-left: 4px solid #17a2b8;" onclick="mudarAba('tarefas', document.getElementById('menu_tarefas'))">
+                    <h4>Tarefas do Dia</h4>
+                    <div class="value val-neutral">3</div>
+                </div>
+                <div class="fin-card" style="border-left: 4px solid #dc3545;" onclick="mudarAba('tarefas', document.getElementById('menu_tarefas'))">
+                    <h4>Pendências</h4>
+                    <div class="value val-negative">1</div>
+                </div>
+                <div class="fin-card" style="border-left: 4px solid #c89145;" onclick="mudarAba('agenda', document.getElementById('menu_agenda'))">
+                    <h4>Prazos / Peri / Aud (3 Dias)</h4>
+                    <div class="value" style="color: #c89145;">2</div>
+                </div>
+                <div class="fin-card" style="border-left: 4px solid #28a745;" onclick="mudarAba('agenda', document.getElementById('menu_agenda'))">
+                    <h4>Prazos / Peri / Aud (7 Dias)</h4>
+                    <div class="value val-positive">5</div>
+                </div>
+            </div>
+
+            <div class="form-container" style="display: block; margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                    <h3 class="section-title" style="margin: 0; border: none; padding: 0;"><i class="fa-solid fa-bell" style="color:#d9534f;"></i> Lembretes e Tarefas em Aberto</h3>
+                    <button class="btn btn-black" style="padding: 5px 15px; font-size: 11px;" onclick="mudarAba('tarefas', document.getElementById('menu_tarefas'))">VER TODAS</button>
+                </div>
+                
+                <div class="task-card urgente" onclick="abrirAtalhoProcesso('0801234-56.2023.8.20.5106', 'tela_andamento_processos', 'subnav_proc_andamento')">
+                    <div>
+                        <strong style="font-size: 14px; color: #d9534f;">Protocolar Petição Inicial - Urgente</strong>
+                        <p style="font-size: 12px; color: #555; margin-top: 5px;">Cliente: João Silva | Proc: Ação de Indenização</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 11px; font-weight: bold; background: #fdf2f2; color: #d9534f; padding: 3px 8px; border-radius: 12px;">Vence Hoje</span>
+                    </div>
+                </div>
+                <div class="task-card" onclick="mudarAba('tarefas', document.getElementById('menu_tarefas'))">
+                    <div>
+                        <strong style="font-size: 14px;">Ligar para cliente informando andamento</strong>
+                        <p style="font-size: 12px; color: #555; margin-top: 5px;">Cliente: Maria Souza</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 11px; font-weight: bold; background: #fff3cd; color: #856404; padding: 3px 8px; border-radius: 12px;">Amanhã</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="agenda" class="aba">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px;">
+                <h1 style="margin: 0;">Agenda Central do Escritório</h1>
+                <button class="btn btn-black" style="background-color: #c89145;">+ NOVO COMPROMISSO MANUAL</button>
+            </div>
+            
+            <div class="form-container" style="display: block;">
+                <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Calendário de audiências, perícias e reuniões. Os dados cadastrados na aba de Processos aparecem aqui automaticamente.</p>
+                
+                <div style="display: flex; gap: 20px; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <h3 class="section-title" style="margin-top: 0;">Próximos Compromissos</h3>
+                        <ul class="model-list" style="margin-top: 10px;">
+                            <li style="border-left: 4px solid #0056D2; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer;" onclick="abrirAtalhoProcesso('0801234-56.2023.8.20.5106', 'tela_audiencias_processos', 'subnav_proc_audiencias')">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: #e8f0fe; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px; color: #0056D2;"><i class="fa-solid fa-scale-balanced"></i></div>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <strong style="font-size: 14px;">Audiência de Conciliação - Online</strong>
+                                        <span style="font-size: 12px; color: #555;">Cliente: Pedro Alves | Proc: 0801234-56.2023.8.20.5106</span>
+                                        <span style="font-size: 11px; font-weight: bold; color: #d9534f; margin-top: 3px;"><i class="fa-regular fa-clock"></i> Amanhã, às 14:30h</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-gray" style="padding: 5px 15px; font-size: 11px;"><i class="fa-solid fa-link"></i> VER PROCESSO</button>
+                            </li>
+                            <li style="border-left: 4px solid #28a745; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer;" onclick="abrirAtalhoProcesso('0801234-56.2023.8.20.5106', 'tela_pericias_processos', 'subnav_proc_pericias')">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: #e6f4ea; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px; color: #28a745;"><i class="fa-solid fa-user-doctor"></i></div>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <strong style="font-size: 14px;">Perícia Médica - INSS</strong>
+                                        <span style="font-size: 12px; color: #555;">Cliente: João Silva | Local: Agência Central INSS</span>
+                                        <span style="font-size: 11px; font-weight: bold; color: #555; margin-top: 3px;"><i class="fa-regular fa-clock"></i> 20/06/2026 às 09:00h</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-gray" style="padding: 5px 15px; font-size: 11px;"><i class="fa-solid fa-link"></i> VER PROCESSO</button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div style="width: 280px; background: #fdfdfd; border: 1px solid #eee; border-radius: 8px; padding: 15px; flex-shrink: 0;">
+                        <h4 style="text-align: center; margin-bottom: 15px; color: #333;"><i class="fa-regular fa-calendar"></i> Junho 2026</h4>
+                        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 12px; color: #666; font-weight: bold; margin-bottom: 10px;">
+                            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 12px; color: #333;">
+                            <span style="color:#ccc;">31</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+                            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+                            <span>14</span><span>15</span><span>16</span><span>17</span><span style="background: #d9534f; color: #fff; border-radius: 50%; font-weight: bold; width: 25px; height: 25px; line-height: 25px; margin: 0 auto; cursor: pointer;">18</span><span>19</span><span style="background: #28a745; color: #fff; border-radius: 50%; font-weight: bold; width: 25px; height: 25px; line-height: 25px; margin: 0 auto; cursor: pointer;">20</span>
+                            <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+                            <span>28</span><span>29</span><span>30</span><span style="color:#ccc;">1</span><span style="color:#ccc;">2</span><span style="color:#ccc;">3</span><span style="color:#ccc;">4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tarefas" class="aba">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px;">
+                <h1 style="margin: 0;">Gerenciador de Tarefas e Delegações</h1>
+            </div>
+
+            <div class="form-container" style="display: block; margin-bottom: 20px;">
+                <h3 class="section-title" style="margin-top: 0;">Cadastrar Nova Tarefa</h3>
+                <div class="fields-grid" style="margin-top: 15px;">
+                    <div class="full-width">
+                        <label>Descrição Detalhada da Tarefa</label>
+                        <textarea rows="3" placeholder="Escreva os detalhes e orientações do que precisa ser feito..."></textarea>
+                    </div>
+                    
+                    <div class="span-2">
+                        <label>Atribuir a (Delegar para Equipe)</label>
+                        <select>
+                            <option>Para Mim (Vicente Júnior)</option>
+                            <option>Dra. Ana Luiza</option>
+                            <option>Paralegal / Estágio</option>
+                        </select>
+                    </div>
+                    <div class="span-1">
+                        <label>Data Limite</label>
+                        <input type="date">
+                    </div>
+                    <div class="span-1">
+                        <label>Prioridade</label>
+                        <select>
+                            <option>Normal</option>
+                            <option style="color: #c89145; font-weight: bold;">Alta</option>
+                            <option style="color: #d9534f; font-weight: bold;">Urgente</option>
+                        </select>
+                    </div>
+                    
+                    <div class="span-2">
+                        <label>Vincular a Cliente (Opcional)</label>
+                        <input type="text" placeholder="Buscar cliente ou deixar em branco...">
+                    </div>
+                    <div class="span-2">
+                        <label>Vincular a Processo (Opcional)</label>
+                        <input type="text" placeholder="Buscar processo ou deixar em branco...">
+                    </div>
+                </div>
+                <div class="action-bar" style="justify-content: flex-end; margin-top: 15px;">
+                    <button class="btn btn-black" style="background: #28a745;"><i class="fa-solid fa-plus"></i> SALVAR TAREFA</button>
+                </div>
+            </div>
+
+            <div class="form-container" style="display: block;">
+                <h3 class="section-title" style="margin-top: 0;">Quadro de Tarefas</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="background: #f4f4f4; padding: 15px; border-radius: 8px;">
+                        <h4 style="text-align: center; margin-bottom: 15px; color: #555;"><i class="fa-solid fa-list-ul"></i> A FAZER / DELEGADAS</h4>
+                        <div class="task-card urgente" onclick="abrirAtalhoProcesso('0801234-56.2023.8.20.5106', 'tela_anotacoes_processos', 'subnav_proc_anotacoes')">
+                            <div>
+                                <strong style="font-size: 13px;">Protocolar Petição Inicial</strong>
+                                <p style="font-size: 11px; color: #666; margin-top: 5px;">Responsável: Vicente Júnior<br>Cliente: João Silva</p>
+                            </div>
+                        </div>
+                        <div class="task-card">
+                            <div>
+                                <strong style="font-size: 13px;">Ligar para cliente informando andamento</strong>
+                                <p style="font-size: 11px; color: #666; margin-top: 5px;">Responsável: Dra. Ana Luiza<br>Cliente: Maria Souza</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f4f4f4; padding: 15px; border-radius: 8px;">
+                        <h4 style="text-align: center; margin-bottom: 15px; color: #555;"><i class="fa-solid fa-check-double"></i> CONCLUÍDAS</h4>
+                        <div class="task-card concluida">
+                            <div>
+                                <strong style="font-size: 13px; text-decoration: line-through;">Gerar contrato de honorários</strong>
+                                <p style="font-size: 11px; color: #666; margin-top: 5px;">Concluído por: Paralegal<br>Cliente: Pedro Alves</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="clientes" class="aba">
+            <div class="sub-nav">
+                <span class="active" onclick="mostrarSubTela('tela_formulario_cliente', this)" id="subnav_cli_dados">DADOS PESSOAIS</span>
+                <span onclick="mostrarSubTela('tela_info_adicionais', this)" id="subnav_cli_info">INFORMAÇÕES ADICIONAIS</span>
+                <span onclick="mostrarSubTela('tela_listagem_processos', this)" id="subnav_cli_processos">LISTAGEM DE PROCESSOS</span>
+                <span onclick="mostrarSubTela('tela_documentos_cliente', this)" id="subnav_cli_docs">DOCUMENTOS</span>
+                <span onclick="mudarAba('historico_aba', this)" style="color: #c89145;" id="subnav_cli_hist">HISTÓRICO</span>
+            </div>
+
+            <div id="tela_busca_cliente" class="search-container">
+                <h2>Buscar Cliente ou Iniciar Novo Cadastro</h2>
+                <div style="margin: 20px 0; display: flex; justify-content: center; gap: 10px;">
+                    <input type="text" id="busca_cliente_input" placeholder="Digite o Nome, CPF ou CNPJ..." style="width: 50%; padding: 10px;">
+                    <button class="btn btn-black" id="btn_localizar_cliente">LOCALIZAR</button>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                <button class="btn btn-black" id="btn_novo_cliente" onclick="iniciarNovoCliente()" style="background-color: #c89145;">+ CADASTRAR NOVO CLIENTE</button>
+            </div>
+
+            <div id="tela_formulario_cliente" style="display: none;">
+                <div class="form-container">
+                    <div class="photo-area">
+                        <div class="photo-placeholder" id="fotoContainer">
+                            <span style="color:#aaa; font-size:12px;">Sem Foto</span>
+                        </div>
+                        <input type="file" id="inputFotoOculto" accept="image/*" style="display: none;" onchange="carregarFotoArquivo(event)">
+                        <button class="btn btn-gray" id="btn_selecionar_foto" style="font-size:10px;" onclick="document.getElementById('inputFotoOculto').click()">SELECIONE A FOTO</button>
+                        <button class="btn btn-gray" id="btn_abrir_webcam" style="font-size:10px;" onclick="abrirWebcam()">ABRIR WEBCAM</button>
+                        
+                        <video id="videoWebcam" autoplay style="display:none; width: 150px; border-radius: 8px; margin-top: 5px;"></video>
+                        <button id="btnCapturar" class="btn btn-black" style="font-size:10px; display:none; margin-top: 5px;" onclick="capturarFoto()">TIRAR FOTO</button>
+                        <canvas id="canvasWebcam" style="display:none;"></canvas>
+                    </div>
+
+                    <div class="fields-grid">
+                        <div class="status-panel">
+                            <div>Localização Atual: <strong id="displayLocalizacao">Recepção</strong></div>
+                            <div class="status-alert" id="displayPendencia">✅ Novo Cadastro</div>
+                            <div style="width: 100%; font-size: 11px; margin-top: 5px; color: #777;">
+                                Atendente Logado: <strong id="nomeAtendenteLogado">Usuário Atual</strong> | Data de Abertura: <strong id="dataAbertura"></strong>
+                            </div>
+                        </div>
+
+                        <div class="span-2"><label>Cód</label><input type="text" id="codCliente" placeholder="Código"></div>
+                        <div class="span-2" style="display:flex; align-items:center; gap:10px; margin-top:20px;">
+                            <label>TIPO:</label>
+                            <input type="radio" name="tipo" id="tipo_pf" value="fisica" onchange="toggleRepresentacao(this.value)"> Pessoa Física 
+                            <input type="radio" name="tipo" id="tipo_pj" value="juridica" onchange="toggleRepresentacao(this.value)"> Pessoa Jurídica
+                        </div>
+                        <div class="full-width"><label>Nome</label><input type="text" id="nomeCliente" placeholder="Digite o nome do Cliente"></div>
+                        <div><label>Data Nasc.</label><input type="date" id="dataNascCliente"></div>
+                        <div><label>CPF</label><input type="text" id="cpfCliente" placeholder="000.000.000-00"></div>
+                        <div><label>RG</label><input type="text" id="rgCliente"></div>
+                        <div><label>Emissor</label><input type="text" id="emissorRgCliente"></div>
+                        <div><label>CEP</label><input type="text" id="cepCliente" placeholder="00000-000"></div>
+                        <div class="span-3"><label>Endereço</label><input type="text" id="enderecoCliente" placeholder="Endereço do cliente"></div>
+                        <div><label>Nº</label><input type="text" id="numeroEndCliente"></div>
+                        <div><label>Complem.</label><input type="text" id="compEndCliente"></div>
+                        <div><label>Bairro</label><input type="text" id="bairroCliente"></div>
+                        <div><label>Cidade</label><input type="text" id="cidadeCliente"></div>
+                        <div><label>UF</label><input type="text" id="ufCliente"></div>
+                        <div class="span-2"><label>Profissão</label><input type="text" id="profissaoCliente"></div>
+                        <div class="full-width"><label>E-mail</label><input type="email" id="emailCliente" placeholder="cliente@email.com.br"></div>
+                        <div class="full-width"><label>Celular / WhatsApp</label><input type="text" id="telefoneCliente" placeholder="(00) 90000-0000"></div>
+                        <div class="full-width"><label>Responsável</label><input type="text" id="respCliente"></div>
+                        
+                        <h3 class="section-title">Dados de Representação / Assistência (Menor/Curatelado/Empresa)</h3>
+                        
+                        <div class="span-2">
+                            <label>Tipo de Representação</label>
+                            <select id="tipoRepresentacao">
+                                <option value="nenhuma">Nenhuma (Pessoa Capaz)</option>
+                                <option value="representante_legal">Representante Legal (Empresa)</option>
+                                <option value="assistencia_menor">Assistência (Menor Púbere)</option>
+                                <option value="representacao_menor">Representação (Menor Impúbere)</option>
+                                <option value="curatela">Curador (Incapaz/Interdito)</option>
+                            </select>
+                        </div>
+                        <div class="span-2"><label>Nome do Representante/Curador</label><input type="text" id="nomeRepresentante"></div>
+                        <div><label>CPF do Representante</label><input type="text" id="cpfRepresentante"></div>
+                        <div><label>RG do Representante</label><input type="text" id="rgRepresentante"></div>
+                        <div class="span-2"><label>Grau de Parentesco / Cargo na Empresa</label><input type="text" id="parentescoRepresentante"></div>
+
+                        <h3 class="section-title">Controle Interno e Encaminhamento</h3>
+                        
+                        <div class="span-2">
+                            <label>Categoria (Relatórios)</label>
+                            <select id="categoriaCliente" onchange="registrarAcaoAutomatica('Categoria alterada para ' + this.value)">
+                                <option value="Padrão">Padrão</option>
+                                <option value="VIP">VIP</option>
+                                <option value="Pro Bono">Pro Bono</option>
+                                <option value="Mensalista">Mensalista (Partido)</option>
+                            </select>
+                        </div>
+
+                        <div class="span-2">
+                            <label>Status do Cliente</label>
+                            <select id="statusCliente" onchange="registrarAcaoAutomatica('Mudança de Status para ' + this.value)">
+                                <option value="Ativo">Ativo</option>
+                                <option value="Em Análise">Em Análise</option>
+                                <option value="Pendente">Pendente</option>
+                            </select>
+                        </div>
+                        <div class="span-2">
+                            <label>Encaminhar para (Usuário/Advogado)</label>
+                            <select id="encaminharPara" onchange="registrarAcaoAutomatica('Encaminhado para ' + this.value)">
+                                <option value="">Selecione...</option>
+                                <option value="Dr. Carlos (Sócio)">Dr. Carlos (Sócio)</option>
+                                <option value="Dra. Ana (Associada)">Dra. Ana (Associada)</option>
+                                <option value="Setor Financeiro">Setor Financeiro</option>
+                            </select>
+                        </div>
+                        <div class="full-width">
+                            <label>Anotação / Motivo do Encaminhamento / Pendência</label>
+                            <textarea id="obsEncaminhamento" rows="2" placeholder="Descreva a ação realizada..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-black" id="btn_cancelar_cli" onclick="cancelarCadastro()">CANCELAR</button>
+                    <button class="btn btn-black" id="btn_localizar_cli_form">LOCALIZAR</button>
+                    <button class="btn btn-gray" id="btn_salvar_cli" onclick="salvarEGravarLog()">SALVAR DADOS</button>
+                    <button class="btn btn-gray" id="btn_excluir_cli">EXCLUIR</button>
+                </div>
+            </div>
+
+            <div id="tela_info_adicionais" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Ficha de Atendimento (Procedimentos e Pendências)</h3>
+                    <div class="fields-grid" style="margin-top: 15px;">
+                        <div class="full-width">
+                            <label>Do que trata o procedimento?</label>
+                            <textarea id="descProcedimento" rows="4" placeholder="Descreva o caso, a demanda ou o procedimento que o cliente deseja..."></textarea>
+                        </div>
+                        <div class="span-2">
+                            <label>O que precisamos do cliente?</label>
+                            <textarea id="reqCliente" rows="5" placeholder="Ex: Assinar procuração, pagar custas, fornecer testemunhas..."></textarea>
+                        </div>
+                        <div class="span-2">
+                            <label>Lista de Documentos (Entregues / Pendentes)</label>
+                            <textarea id="listaDocumentos" rows="5" placeholder="Ex: RG (Entregue), Comprovante de Residência (Pendente)..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn btn-gray" id="btn_salvar_info_add" onclick="salvarInfoAdicionais()">SALVAR INFORMAÇÕES</button>
+                    <button class="btn btn-black" id="btn_imprimir_ficha" onclick="imprimirFichaAtendimento()">🖨️ IMPRIMIR FICHA DE ATENDIMENTO</button>
+                </div>
+            </div>
+
+            <div id="tela_listagem_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 10px;">
+                        <h3 class="section-title" style="margin: 0; border: none; padding: 0;">Processos Vinculados ao Cliente</h3>
+                        <button class="btn btn-black" id="btn_vincular_proc" style="background-color: #c89145; padding: 8px 15px; font-size: 12px;">+ VINCULAR NOVO PROCESSO</button>
+                    </div>
+                    
+                    <ul class="model-list process-list" id="lista_processos_cliente">
+                        <li>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <strong style="font-size: 14px;">0801234-56.2023.8.20.5106</strong>
+                                <span style="font-size: 12px; color: #555;">Ação de Indenização por Danos Morais</span>
+                                <span style="font-size: 11px; color: #888;">📍 1ª Vara Cível da Comarca</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="process-badge ativo">Em Andamento</span>
+                                <br><br>
+                                <button class="btn btn-gray" style="padding: 5px 15px; font-size: 11px;" onclick="abrirAtalhoProcesso('0801234-56.2023.8.20.5106', 'tela_dados_gerais_processos', 'subnav_proc_dados')">ABRIR PROCESSO</button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tela_documentos_cliente" style="display: none;">
+                <div class="form-container" style="grid-template-columns: 1fr 1fr;">
+                    <div>
+                        <h3 class="section-title" style="margin-top:0;">Gerar Documento (Via Word)</h3>
+                        <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Selecione um modelo do escritório para gerar um documento preenchido com os dados deste cliente.</p>
+                        
+                        <label>Modelo Disponível:</label>
+                        <select id="modeloWordParaGerar" style="margin-bottom: 15px;">
+                            <option value="procuracao">📄 Procuração Ad Judicia</option>
+                            <option value="contrato">📄 Contrato de Honorários Padrão</option>
+                        </select>
+                        
+                        <button class="btn btn-black" id="btn_gerar_word" onclick="gerarWordCliente()">GERAR E BAIXAR DOCUMENTO (.docx)</button>
+                    </div>
+                    <div style="border-left: 1px solid #eee; padding-left: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3 class="section-title" style="margin: 0; padding: 0; border: none;">Arquivos Salvos (GED)</h3>
+                            <button class="btn btn-gray" id="btn_anexar_ged" style="font-size: 10px; padding: 5px 10px;" onclick="simularUploadGED()">+ ANEXAR ARQUIVO</button>
+                        </div>
+                        <ul class="model-list" id="lista_ged_cliente" style="margin-top:0;">
+                            <li style="padding: 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="font-size: 20px;">🖼️</span>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <strong style="font-size: 12px;">RG_Frente.jpg</strong>
+                                        <span style="font-size: 10px; color: #888;">Enviado em 10/10/2023</span>
+                                    </div>
+                                </div>
+                                <span style="cursor: pointer; color: #d9534f; font-weight: bold; font-size: 12px;">X</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="historico_aba" class="aba">
+            <h1>Histórico Completo de Ações do Cliente</h1>
+            <div class="log-area" id="areaDeLogs">
+                <p id="msgSemLog"><em>Nenhuma movimentação registrada.</em></p>
+            </div>
+        </div>
+
+        <div id="processos" class="aba">
+            
+            <div class="sub-nav" id="nav_processos" style="display: none;">
+                <span class="active" onclick="mostrarSubTelaProcessos('tela_dados_gerais_processos', this)" id="subnav_proc_dados">DADOS GERAIS</span>
+                <span onclick="mostrarSubTelaProcessos('tela_anotacoes_processos', this)" id="subnav_proc_anotacoes" class="disabled">ANOTAÇÕES</span>
+                <span onclick="mostrarSubTelaProcessos('tela_andamento_processos', this)" id="subnav_proc_andamento" class="disabled">ANDAMENTO</span>
+                <span onclick="mostrarSubTelaProcessos('tela_pericias_processos', this)" id="subnav_proc_pericias" class="disabled">PERÍCIAS</span>
+                <span onclick="mostrarSubTelaProcessos('tela_audiencias_processos', this)" id="subnav_proc_audiencias" class="disabled">AUDIÊNCIAS</span>
+                <span onclick="mostrarSubTelaProcessos('tela_mov_interna_processos', this)" id="subnav_proc_movinterna" class="disabled">MOVIMENTAÇÃO INTERNA</span>
+                <span onclick="mostrarSubTelaProcessos('tela_documentos_processos', this)" id="subnav_proc_docs" class="disabled">DOCUMENTOS</span>
+                <span onclick="mostrarSubTelaProcessos('tela_custas_processos', this)" id="subnav_proc_custas" class="disabled">CUSTAS PROCESSUAIS</span>
+                <span onclick="mostrarSubTelaProcessos('tela_honorarios_processos', this)" id="subnav_proc_honorarios" class="disabled">HONORÁRIOS</span>
+                <span onclick="mostrarSubTelaProcessos('tela_recebimentos_processos', this)" id="subnav_proc_recebimentos" class="disabled">RECEBIMENTOS</span>
+            </div>
+
+            <div id="tela_busca_processos" class="search-container">
+                <h2>Buscar Processo ou Iniciar Novo</h2>
+                <div style="margin: 20px 0; display: flex; justify-content: center; gap: 10px;">
+                    <input type="text" id="busca_processo_input" placeholder="Digite o Número, Parte ou Assunto..." style="width: 50%; padding: 10px;">
+                    <button class="btn btn-black" id="btn_localizar_proc">LOCALIZAR</button>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                <button class="btn btn-black" id="btn_novo_proc" onclick="iniciarNovoProcesso()" style="background-color: #c89145;">+ CADASTRAR NOVO PROCESSO</button>
+            </div>
+
+            <div id="tela_dados_gerais_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <div class="fields-grid" style="grid-template-columns: repeat(4, 1fr);">
+                        
+                        <div class="span-2">
+                            <label>Processo:</label>
+                            <div class="input-with-icon">
+                                <input type="text" id="proc_numero" placeholder="Número do Processo">
+                                <span style="background: #000; color: #fff; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; justify-content: center; align-items: center; font-size: 12px; cursor: help;" title="Informações adicionais do processo">i</span>
+                            </div>
+                        </div>
+                        <div class="span-2">
+                            <label>Data da Distribuição:</label>
+                            <input type="date" id="proc_dataDist">
+                        </div>
+
+                        <div class="span-2">
+                            <label>Identificação:</label>
+                            <input type="text" id="proc_identificacao" placeholder="Identificação">
+                        </div>
+                        <div class="span-2">
+                            <label>Status:</label>
+                            <select id="proc_status">
+                                <option value="">Selecione o Status...</option>
+                                <option value="ativo">Ativo</option>
+                                <option value="arquivado">Arquivado</option>
+                            </select>
+                        </div>
+
+                        <div class="span-2">
+                            <label>Categoria:</label>
+                            <input type="text" id="proc_categoria" placeholder="Categoria">
+                        </div>
+                        <div class="span-2">
+                            <label>Fase:</label>
+                            <input type="text" id="proc_fase" placeholder="Fase do Processo">
+                        </div>
+
+                        <div class="span-2">
+                            <label>Tipo:</label>
+                            <input type="text" id="proc_tipo" placeholder="Tipo de Ação">
+                        </div>
+                        <div class="span-2">
+                            <label>Assunto:</label>
+                            <input type="text" id="proc_assunto" placeholder="Assunto Principal">
+                        </div>
+
+                        <div class="full-width">
+                            <label>Advogado:</label>
+                            <div class="input-with-icon">
+                                <input type="text" id="proc_advogado" placeholder="Advogado Responsável">
+                                <button class="icon-btn" id="btn_busca_advogado" onclick="alert('Abrir busca de advogados (BD)')">🔍</button>
+                                <button class="icon-btn" id="btn_ficha_advogado" onclick="alert('Abrir ficha do advogado')">👤</button>
+                            </div>
+                        </div>
+
+                        <div class="full-width">
+                            <label>Cliente:</label>
+                            <div class="input-with-icon">
+                                <input type="text" id="proc_cliente" placeholder="Nome do cliente">
+                                <button class="icon-btn" id="btn_busca_cliente_proc" onclick="alert('Abrir busca de clientes (BD)')">🔍</button>
+                                <button class="icon-btn" id="btn_ficha_cliente_proc" onclick="alert('Abrir ficha do cliente')">👤</button>
+                            </div>
+                        </div>
+
+                        <div class="span-2">
+                            <label>Parte:</label>
+                            <select id="proc_parte">
+                                <option value="">Selecione...</option>
+                                <option value="autor">Autor / Requerente</option>
+                                <option value="reu">Réu / Requerido</option>
+                            </select>
+                        </div>
+                        <div class="span-2">
+                            <label>Contra-Parte:</label>
+                            <input type="text" id="proc_contraParte" placeholder="Contra-parte">
+                        </div>
+
+                        <div class="span-2">
+                            <label>Comarca:</label>
+                            <input type="text" id="proc_comarca" placeholder="Comarca">
+                        </div>
+                        <div class="span-2">
+                            <label>Vara:</label>
+                            <input type="text" id="proc_vara" placeholder="Vara / Tribunal">
+                        </div>
+
+                        <div class="span-2">
+                            <label>Valor:</label>
+                            <input type="text" id="proc_valor" placeholder="R$ 00,00">
+                        </div>
+                        <div class="span-2"></div>
+
+                        <div class="full-width">
+                            <label>Observações:</label>
+                            <textarea id="proc_observacoes" rows="4" placeholder="Observações e anotações gerais sobre a causa..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_anotacoes_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Anotações Livres do Escritório</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Espaço para a equipe registrar detalhes, estratégias ou lembretes que não são movimentações processuais.</p>
+                    <textarea id="proc_obs_livre" rows="10" placeholder="Digite suas anotações aqui... Estas informações ficarão gravadas na ficha do processo."></textarea>
+                </div>
+            </div>
+
+            <div id="tela_andamento_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="section-title" style="margin: 0; border: none;">Andamento e Movimentações</h3>
+                        <button class="btn btn-black" id="btn_novo_andamento" style="padding: 5px 10px; font-size: 11px;">+ NOVA MOVIMENTAÇÃO</button>
+                    </div>
+                    <div id="proc_timeline" class="log-area" style="min-height: 200px; background: #fff; margin-top: 15px;">
+                        <p style="color: #888;"><em>As movimentações processuais, pendências e atendimentos vinculados a este processo aparecerão aqui (Integração BD).</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_pericias_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Agendamento de Perícias</h3>
+                    <div class="fields-grid">
+                        <div class="span-2"><label>Data/Hora da Perícia</label><input type="datetime-local" id="proc_pericia_data"></div>
+                        <div class="span-2"><label>Local da Perícia</label><input type="text" id="proc_pericia_local" placeholder="Endereço / Clínica / Órgão"></div>
+                        <div class="full-width"><label>Detalhes / Preparação (O que o cliente precisa levar?)</label><textarea id="proc_pericia_detalhes" rows="3"></textarea></div>
+                    </div>
+                    <button class="btn btn-gray" id="btn_vincular_pericia_agenda" style="margin-top: 15px;">VINCULAR À AGENDA E TAREFAS</button>
+                </div>
+            </div>
+
+            <div id="tela_audiencias_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Agendamento de Audiências</h3>
+                    <div class="fields-grid">
+                        <div class="span-1"><label>Data</label><input type="date" id="proc_aud_data"></div>
+                        <div class="span-1"><label>Horário</label><input type="time" id="proc_aud_hora"></div>
+                        <div class="span-2"><label>Tipo de Audiência</label>
+                            <select id="proc_aud_tipo">
+                                <option value="conciliacao">Conciliação</option>
+                                <option value="instrucao">Instrução e Julgamento</option>
+                                <option value="justificacao">Justificação</option>
+                            </select>
+                        </div>
+                        <div class="span-2"><label>Forma</label>
+                            <select id="proc_aud_forma">
+                                <option value="presencial">Presencial</option>
+                                <option value="online">Online (Videoconferência)</option>
+                            </select>
+                        </div>
+                        <div class="span-2"><label>Local / Link de Acesso</label><input type="text" id="proc_aud_local"></div>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: #e8f5e9; border: 1px solid #c3e6cb; border-radius: 4px;">
+                        <h4 style="margin-top:0; color: #155724;">Notificação do Cliente</h4>
+                        <p style="font-size: 11px; margin-bottom: 10px;">Clique abaixo para gerar a mensagem padrão e confirmar a audiência com o cliente via WhatsApp.</p>
+                        <button class="btn btn-whatsapp" onclick="enviarMensagemAudiencia()">💬 GERAR AVISO WHATSAPP</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_mov_interna_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Movimentação Interna da Equipe</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Encaminhamentos, marcações de atendimento e tarefas delegadas para a equipe relacionadas a este processo.</p>
+                    <div class="fields-grid">
+                        <div class="span-2">
+                            <label>Delegar para (Usuário/Setor)</label>
+                            <select id="proc_mov_usuario">
+                                <option value="">Selecione...</option>
+                                <option value="Sócio">Dr. Carlos (Sócio)</option>
+                                <option value="Paralegal">Equipe Paralegal</option>
+                            </select>
+                        </div>
+                        <div class="span-2">
+                            <label>Prazo Interno</label>
+                            <input type="date" id="proc_mov_prazo">
+                        </div>
+                        <div class="full-width">
+                            <label>Instrução / Tarefa</label>
+                            <textarea id="proc_mov_instrucao" rows="3" placeholder="O que deve ser feito?"></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-gray" id="btn_gravar_mov_interna" style="margin-top: 10px;">REGISTRAR MOVIMENTAÇÃO INTERNA</button>
+                    
+                    <div id="proc_mov_interna" class="log-area" style="margin-top: 20px;">
+                        <p style="color: #888;"><em>Nenhum encaminhamento interno registrado.</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_documentos_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 class="section-title" style="margin: 0; border: none;">Documentos Relacionados ao Processo</h3>
+                        <button class="btn btn-gray" id="btn_anexar_doc_proc" style="font-size: 11px;">+ ENVIAR DOCUMENTO PARA PASTA</button>
+                    </div>
+                    <ul class="model-list" id="proc_ged_lista">
+                        <li style="justify-content: center; color: #999;"><em>Nenhum documento anexado ao processo (Integração Storage pendente).</em></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tela_custas_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Controle de Custas Processuais</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Módulo integrado ao Financeiro. Registre guias, DARFs e custas vinculadas a este processo.</p>
+                    <div class="fields-grid">
+                        <div class="span-2"><label>Descrição da Custa</label><input type="text" id="proc_custas_desc" placeholder="Ex: Custas Iniciais"></div>
+                        <div class="span-1"><label>Valor</label><input type="text" id="proc_custas_valor" placeholder="R$ 0,00"></div>
+                        <div class="span-1"><label>Status (Financeiro)</label>
+                            <select id="proc_custas_status">
+                                <option value="pendente">A Pagar</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_honorarios_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Honorários (Contrato Vinculado)</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Condições financeiras do advogado para esta causa.</p>
+                    <div class="fields-grid">
+                        <div class="span-2"><label>Valor Total Acordado</label><input type="text" id="proc_hon_valor" placeholder="R$ 0,00"></div>
+                        <div class="span-2"><label>Forma de Pagamento</label>
+                            <select id="proc_hon_forma">
+                                <option value="avista">À Vista</option>
+                                <option value="parcelado">Parcelado</option>
+                                <option value="exito">Ad Exitum (% no final)</option>
+                            </select>
+                        </div>
+                        <div class="full-width"><label>Condições / Notas Contratuais</label><textarea id="proc_hon_obs" rows="3"></textarea></div>
+                    </div>
+                    <button class="btn btn-black" id="btn_gerar_contrato_hon" style="margin-top: 15px;">GERAR CONTRATO DE HONORÁRIOS (WORD)</button>
+                </div>
+            </div>
+
+            <div id="tela_recebimentos_processos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title">Recebimentos (Integração Financeiro)</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Registre pagamentos efetuados pelo cliente referentes aos honorários deste processo.</p>
+                    <div class="fields-grid">
+                        <div class="span-1"><label>Data do Pagamento</label><input type="date" id="proc_rec_data"></div>
+                        <div class="span-1"><label>Valor Recebido</label><input type="text" id="proc_rec_valor" placeholder="R$ 0,00"></div>
+                        <div class="span-2"><label>Comprovante / Recibo</label><input type="text" id="proc_rec_comp" placeholder="Código de transação ou nota"></div>
+                    </div>
+                    <button class="btn btn-gray" id="btn_lancar_recebimento" style="margin-top: 15px; background: #4CAF50; color: #fff;">LANÇAR RECEBIMENTO</button>
+                    
+                    <ul class="model-list" id="lista_recebimentos" style="margin-top:20px;">
+                        <li style="justify-content: center; color: #999;"><em>Nenhum pagamento registrado.</em></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="botoes_acao_processo" class="action-bar" style="margin-top: 20px; display: none;">
+                <button class="btn btn-black" id="btn_proc_novo" onclick="cancelarProcesso()">NOVO</button>
+                <button class="btn btn-black" id="btn_proc_localizar">LOCALIZAR</button>
+                <button class="btn btn-gray" id="btn_proc_salvar" onclick="salvarProcesso()">SALVAR</button>
+                <button class="btn btn-gray" id="btn_proc_excluir">EXCLUIR</button>
+                <button class="btn btn-gray" id="btn_proc_relatorio">GERAR RELATÓRIO</button>
+            </div>
+
+        </div>
+
+        <div id="financeiro" class="aba">
+            <div class="sub-nav">
+                <span class="active" onclick="mostrarSubTelaFinanceiro('tela_fin_painel', this)">PAINEL GERAL</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_recebimentos', this)">RECEBIMENTOS PENDENTES</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_despesas', this)">DESPESAS</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_movimentacoes', this)">MOVIMENTAÇÕES BANCÁRIAS</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_transferencias', this)">TRANSFERÊNCIAS</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_receitas_outras', this)">OUTRAS RECEITAS</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_relatorios', this)">RELATÓRIOS</span>
+                <span onclick="mostrarSubTelaFinanceiro('tela_fin_cobranca', this)" style="color: #820ad1;"><i class="fa-brands fa-pix"></i> COBRANÇA PIX</span>
+            </div>
+
+            <div id="tela_fin_painel" style="display: block;">
+                <div class="fin-cards">
+                    <div class="fin-card">
+                        <h4>Saldo Atual</h4>
+                        <div class="value val-positive">R$ 45.230,00</div>
+                    </div>
+                    <div class="fin-card">
+                        <h4>Receitas (Mês)</h4>
+                        <div class="value val-positive">R$ 12.500,00</div>
+                    </div>
+                    <div class="fin-card">
+                        <h4>Despesas (Mês)</h4>
+                        <div class="value val-negative">R$ 3.450,00</div>
+                    </div>
+                    <div class="fin-card">
+                        <h4>A Receber (Hoje)</h4>
+                        <div class="value val-neutral">R$ 1.200,00</div>
+                    </div>
+                </div>
+
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Últimas Movimentações</h3>
+                    <ul class="model-list">
+                        <li>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <strong style="font-size: 14px; color: #28a745;">+ R$ 1.500,00</strong>
+                                <span style="font-size: 12px; color: #555;">Honorários Iniciais - João Silva</span>
+                                <span style="font-size: 11px; color: #888;">PIX Recebido em 15/06/2026</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <strong style="font-size: 14px; color: #dc3545;">- R$ 250,00</strong>
+                                <span style="font-size: 12px; color: #555;">Custas Processuais - Maria Souza</span>
+                                <span style="font-size: 11px; color: #888;">Boleto Pago em 14/06/2026</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tela_fin_recebimentos" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">
+                        <h3 class="section-title" style="margin: 0; border: none; padding: 0;">Recebimentos Pendentes (Baixa)</h3>
+                        <button class="btn btn-black" style="background-color: #c89145; padding: 8px 15px; font-size: 12px;">+ NOVO LANÇAMENTO (MANUAL)</button>
+                    </div>
+                    <div class="fields-grid" style="margin-bottom: 20px;">
+                        <div class="span-2">
+                            <label>Buscar por Cliente/Processo:</label>
+                            <input type="text" placeholder="Nome ou Número do Processo...">
+                        </div>
+                        <div class="span-2 align-bottom">
+                            <button class="btn btn-black">BUSCAR</button>
+                        </div>
+                    </div>
+                    <ul class="model-list">
+                        <li>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <strong style="font-size: 14px;">Parcela 02/05 - Contrato de Honorários</strong>
+                                <span style="font-size: 12px; color: #555;">Cliente: Pedro Alves | Proc: 0801234-56.2023.8.20.5106</span>
+                                <span style="font-size: 11px; color: #dc3545;">Vencimento: 10/06/2026 (Atrasado)</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <strong style="font-size: 16px;">R$ 800,00</strong><br><br>
+                                <button class="btn btn-gray" style="padding: 5px 15px; font-size: 11px; background: #28a745; color: white;" onclick="alert('Integração PIX/Banco Pendente')">BAIXAR PAGAMENTO</button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tela_fin_despesas" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Cadastrar / Pagar Despesas</h3>
+                    <div class="fields-grid">
+                        <div class="span-2"><label>Descrição da Despesa</label><input type="text" placeholder="Ex: Energia Elétrica, Custas..."></div>
+                        <div class="span-1"><label>Valor</label><input type="text" placeholder="R$ 0,00"></div>
+                        <div class="span-1"><label>Vencimento</label><input type="date"></div>
+                        <div class="span-2"><label>Categoria</label>
+                            <select>
+                                <option>Despesas do Escritório</option>
+                                <option>Custas Processuais</option>
+                                <option>Impostos</option>
+                            </select>
+                        </div>
+                        <div class="span-2"><label>Vincular a Processo/Cliente (Opcional)</label><input type="text" placeholder="Buscar..."></div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-gray">SALVAR DESPESA</button>
+                        <button class="btn btn-black" style="background: #dc3545;">SALVAR E PAGAR AGORA</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_fin_movimentacoes" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Movimentações Bancárias</h3>
+                    <p style="font-size: 12px; color: #666;">Extrato geral das contas do escritório (Integração bancária OFX em breve).</p>
+                    <ul class="model-list">
+                        <li style="justify-content: center; color: #999;"><em>Nenhum extrato importado.</em></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tela_fin_transferencias" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Transferências entre Contas Bancárias</h3>
+                    <div class="fields-grid">
+                        <div class="span-2"><label>Conta Origem</label><select><option>Conta BB</option><option>Caixa</option></select></div>
+                        <div class="span-2"><label>Conta Destino</label><select><option>Caixa</option><option>Conta Nubank</option></select></div>
+                        <div class="span-2"><label>Valor</label><input type="text" placeholder="R$ 0,00"></div>
+                        <div class="span-2"><label>Data</label><input type="date"></div>
+                    </div>
+                    <button class="btn btn-black" style="margin-top: 15px;">REGISTRAR TRANSFERÊNCIA</button>
+                </div>
+            </div>
+
+            <div id="tela_fin_receitas_outras" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Receitas de Outros Serviços</h3>
+                    <p style="font-size: 12px; color: #666;">Lance receitas que não estão vinculadas a processos (ex: Consultorias, Pareceres, Diligências).</p>
+                    <div class="fields-grid">
+                        <div class="span-2"><label>Descrição</label><input type="text" placeholder="Ex: Consultoria Preventiva"></div>
+                        <div class="span-1"><label>Valor</label><input type="text" placeholder="R$ 0,00"></div>
+                        <div class="span-1"><label>Data Recebimento</label><input type="date"></div>
+                        <div class="full-width"><label>Cliente Pagador</label><input type="text" placeholder="Buscar cliente..."></div>
+                    </div>
+                    <button class="btn btn-black" style="margin-top: 15px; background: #28a745;">LANÇAR RECEITA</button>
+                </div>
+            </div>
+
+            <div id="tela_fin_relatorios" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0;">Gerar Relatórios Financeiros</h3>
+                    <div class="fields-grid">
+                        <div class="span-2">
+                            <label>Tipo de Relatório</label>
+                            <select>
+                                <option>Relatório Individual (Por Cliente)</option>
+                                <option>Relatório Individual (Por Processo)</option>
+                                <option>Relatório Coletivo (Geral do Mês)</option>
+                                <option>Inadimplência</option>
+                            </select>
+                        </div>
+                        <div class="span-1"><label>Data Inicial</label><input type="date"></div>
+                        <div class="span-1"><label>Data Final</label><input type="date"></div>
+                        <div class="full-width"><label>Filtro Específico (Cliente/Processo)</label><input type="text" placeholder="Deixe em branco para relatório geral..."></div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                         <button class="btn btn-black">GERAR PDF / EXCEL</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_fin_cobranca" style="display: none;">
+                <div class="form-container" style="display: block;">
+                    <h3 class="section-title" style="margin-top: 0; color: #820ad1;"><i class="fa-brands fa-pix"></i> Receber via Pix</h3>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Gere a cobrança e envie o QR Code e o link do Nubank diretamente para o WhatsApp do cliente.</p>
+
+                    <div style="display: flex; gap: 30px; align-items: flex-start;">
+                        <div style="background: #f4f4f4; padding: 20px; border-radius: 8px; border: 1px solid #ddd; width: 300px; text-align: center; flex-shrink: 0;">
+                            <img src="WhatsApp Image 2026-06-18 at 13.23.14.jpeg" alt="QR Code Pix" style="width: 100%; max-width: 250px; border-radius: 8px; border: 2px solid #820ad1;">
+                            <p style="margin-top: 10px; font-weight: bold; font-size: 14px; color: #333;">Vicente José Augusto Júnior</p>
+                        </div>
+
+                        <div style="flex-grow: 1;">
+                            <div class="fields-grid" style="display: flex; flex-direction: column; gap: 15px;">
+                                <div>
+                                    <label>Cliente</label>
+                                    <input type="text" id="pix_cliente" placeholder="Nome do Cliente (Ex: Maria Souza)">
+                                </div>
+                                <div>
+                                    <label>WhatsApp do Cliente</label>
+                                    <input type="text" id="pix_whatsapp" placeholder="(00) 90000-0000">
+                                </div>
+                                <div>
+                                    <label>Valor da Cobrança</label>
+                                    <input type="text" id="pix_valor" placeholder="R$ 0,00" style="font-size: 18px; font-weight: bold; color: #28a745;">
+                                </div>
+                                <div>
+                                    <label>Referente a (Descrição)</label>
+                                    <input type="text" id="pix_desc" placeholder="Ex: Parcela 01/03 - Honorários">
+                                </div>
+                            </div>
+                            <div style="margin-top: 25px;">
+                                <button class="btn btn-whatsapp" onclick="enviarCobrancaPix()" style="width: 100%; padding: 15px; font-size: 14px; background: #25D366; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;"><i class="fa-brands fa-whatsapp"></i> ENVIAR COBRANÇA PELO WHATSAPP</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="equipe" class="aba">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px;">
+                <h1 style="margin: 0;">Gerenciamento de Equipe</h1>
+                <button class="btn btn-black" style="background-color: #c89145;" onclick="document.getElementById('form_nova_equipe').style.display = 'block'">+ NOVO MEMBRO</button>
+            </div>
+
+            <div class="form-container" id="form_nova_equipe" style="display: none; margin-bottom: 20px; border-color: #c89145;">
+                <h3 class="section-title" style="margin-top: 0;">Cadastrar Membro da Equipe</h3>
+                
+                <div class="photo-area" style="grid-column: 1 / 2; grid-row: 1 / 3;">
+                    <div class="photo-placeholder" id="fotoMembroContainer">
+                        <span style="color:#aaa; font-size:12px;">Sem Foto</span>
+                    </div>
+                    <input type="file" id="inputFotoMembroOculto" accept="image/*" style="display: none;" onchange="alert('Simulação: Foto anexada.')">
+                    <button class="btn btn-gray" style="font-size:10px;" onclick="document.getElementById('inputFotoMembroOculto').click()">SELECIONAR FOTO</button>
+                </div>
+
+                <div class="fields-grid" style="grid-column: 2 / 3;">
+                    <div class="span-2"><label>Nome Completo</label><input type="text" id="eq_nome" placeholder="Nome do usuário"></div>
+                    <div class="span-2"><label>E-mail (Login)</label><input type="email" id="eq_email" placeholder="usuario@escritorio.com"></div>
+                    
+                    <div class="span-1"><label>Telefone</label><input type="text" id="eq_telefone" placeholder="(00) 00000-0000"></div>
+                    <div class="span-1">
+                        <label>Cargo</label>
+                        <select id="eq_cargo">
+                            <option value="advogado">Advogado(a)</option>
+                            <option value="estagiario">Estagiário(a)</option>
+                            <option value="paralegal">Paralegal</option>
+                            <option value="financeiro">Financeiro</option>
+                            <option value="recepcao">Recepção</option>
+                        </select>
+                    </div>
+                    <div class="span-1"><label>OAB (Se aplicável)</label><input type="text" id="eq_oab" placeholder="Ex: RN 1234"></div>
+                    <div class="span-1">
+                        <label>Nível de Permissão</label>
+                        <select id="eq_perm" style="border: 1px solid #d9534f; background-color: #fdf2f2;">
+                            <option value="restrito">Acesso Restrito</option>
+                            <option value="admin">Administrador Total</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="action-bar" style="grid-column: span 2; justify-content: flex-end;">
+                    <button class="btn btn-gray" onclick="document.getElementById('form_nova_equipe').style.display = 'none'">CANCELAR</button>
+                    <button class="btn btn-black" onclick="alert('Membro salvo com sucesso!')">SALVAR MEMBRO</button>
+                </div>
+            </div>
+
+            <ul class="model-list" id="lista_equipe">
+                <li style="border-left: 4px solid #d9534f;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 50px; height: 50px; background: #ccc; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px;">👨‍💼</div>
+                        <div style="display: flex; flex-direction: column;">
+                            <strong style="font-size: 14px;">Dr. Carlos Silva</strong>
+                            <span style="font-size: 12px; color: #555;">Sócio Administrador | OAB/RN 1234</span>
+                            <span style="font-size: 10px; font-weight: bold; color: #d9534f;">PERMISSÃO: ADMINISTRADOR</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-gray" style="padding: 5px 15px; font-size: 11px;">EDITAR</button>
+                    </div>
+                </li>
+                <li style="border-left: 4px solid #17a2b8;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 50px; height: 50px; background: #ccc; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px;">👩‍💼</div>
+                        <div style="display: flex; flex-direction: column;">
+                            <strong style="font-size: 14px;">Ana Luiza</strong>
+                            <span style="font-size: 12px; color: #555;">Assistente Financeiro</span>
+                            <span style="font-size: 10px; font-weight: bold; color: #17a2b8;">PERMISSÃO: RESTRITO</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-gray" style="padding: 5px 15px; font-size: 11px;">EDITAR</button>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        
+        <div id="configuracoes" class="aba">
+            <div class="sub-nav">
+                <span class="active" onclick="mostrarSubTelaConfig('tela_config_modelos', this)">MODELOS DE DOCUMENTOS</span>
+                <span onclick="mostrarSubTelaConfig('tela_config_import', this)">IMPORTAR / EXPORTAR DADOS</span>
+                <span onclick="mostrarSubTelaConfig('tela_config_integracoes', this)" style="color: #0056D2;"><i class="fa-solid fa-sync"></i> INTEGRAÇÃO AGENDA</span>
+                <span onclick="mostrarSubTelaConfig('tela_config_comunicacao', this)" style="color: #25D366;"><i class="fa-brands fa-whatsapp"></i> COMUNICAÇÃO</span>
+                <span onclick="alert('Preferências do Escritório em construção.')">PREFERÊNCIAS</span>
+            </div>
+            
+            <div id="tela_config_modelos" class="form-container" style="display: block;">
+                <h3 class="section-title" style="margin-top: 0;">Gerenciador de Modelos (.docx)</h3>
+                <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Faça o upload dos modelos de documentos do escritório. Utilize as tags <strong>@_NOME</strong>, <strong>@_CPF</strong>, <strong>@_ENDERECO</strong> nos seus arquivos Word.</p>
+                <div class="model-upload-box" onclick="alert('Funcionalidade backend.')">
+                    <div style="font-size: 24px; color: #c89145; margin-bottom: 10px;">⬆️</div>
+                    <strong>Clique aqui para enviar um novo modelo Word (.docx)</strong>
+                </div>
+            </div>
+
+            <div id="tela_config_import" class="form-container" style="display: none; grid-template-columns: 1fr 1fr;">
+                <div style="padding-right: 20px;">
+                    <h3 class="section-title" style="margin-top: 0; color: #d9534f;">Exportar Dados (Backup)</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Baixe todos os cadastros de clientes e processos registrados no SAFC Platform para segurança ou análise externa.</p>
+                    <div class="fields-grid" style="grid-template-columns: 1fr;">
+                        <div>
+                            <label>O que deseja exportar?</label>
+                            <select id="config_export_tipo">
+                                <option value="clientes">Cadastro de Clientes</option>
+                                <option value="processos">Processos e Andamentos</option>
+                                <option value="tudo">Backup Completo do Sistema</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Formato do Arquivo</label>
+                            <select id="config_export_formato">
+                                <option value="excel">Planilha Excel (.xlsx)</option>
+                                <option value="pdf">Documento PDF (.pdf)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-black" style="margin-top: 20px;" onclick="alert('Gerando arquivo para download...')">EXPORTAR AGORA</button>
+                </div>
+                <div style="border-left: 1px solid #eee; padding-left: 20px;">
+                    <h3 class="section-title" style="margin-top: 0; color: #28a745;">Importar Dados (Migração)</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Traga clientes e informações de outros sistemas ou planilhas diretamente para o banco de dados do SAFC.</p>
+                    <div class="model-upload-box" style="padding: 20px; border-color: #28a745;" onclick="alert('Selecione uma planilha do seu computador para importar.')">
+                        <div style="font-size: 24px; color: #28a745; margin-bottom: 10px;">📥</div>
+                        <strong>Anexar Arquivo de Importação</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_config_integracoes" class="form-container" style="display: none; display: block;">
+                <h3 class="section-title" style="margin-top: 0; color: #0056D2;"><i class="fa-solid fa-calendar-days"></i> Sincronização de Agenda</h3>
+                <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Vincule a agenda do SAFC Platform com o seu computador ou Google Agenda para receber alertas externos.</p>
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1; border: 1px solid #ddd; padding: 30px; border-radius: 8px; text-align: center; background: #fafafa;">
+                        <i class="fa-solid fa-display" style="font-size: 35px; color: #333; margin-bottom: 15px;"></i>
+                        <h4 style="margin-bottom: 5px;">Agenda do Computador</h4>
+                        <p style="font-size: 11px; color: #666; margin-bottom: 20px;">Sincronize eventos para o Outlook Mail ou Apple Calendar (.ics).</p>
+                        <button class="btn btn-black" style="width: 100%;"><i class="fa-solid fa-desktop"></i> SINCRONIZAR PC</button>
+                    </div>
+                    <div style="flex: 1; border: 1px solid #ddd; padding: 30px; border-radius: 8px; text-align: center; background: #fafafa;">
+                        <i class="fa-brands fa-google" style="font-size: 35px; color: #DB4437; margin-bottom: 15px;"></i>
+                        <h4 style="margin-bottom: 5px;">Google Calendar</h4>
+                        <p style="font-size: 11px; color: #666; margin-bottom: 20px;">Automação bidirecional em tempo real com sua conta Google.</p>
+                        <button class="btn btn-black" style="background-color: #DB4437; width: 100%; border: none; padding: 10px 25px; border-radius: 4px; color: #fff; font-weight: bold; cursor: pointer;" onclick="alert('Iniciando conexão com a API do Google (OAuth)...')"><i class="fa-brands fa-google"></i> VINCULAR CONTA</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tela_config_comunicacao" class="form-container" style="display: none; display: block;">
+                <h3 class="section-title" style="margin-top: 0; color: #25D366;"><i class="fa-brands fa-whatsapp"></i> & <i class="fa-solid fa-envelope"></i> Configuração de Comunicação</h3>
+                <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Vincule o WhatsApp do escritório e configure o servidor de E-mail para disparos automáticos aos clientes.</p>
+                <div style="display: flex; gap: 20px; align-items: flex-start;">
+                    <div style="flex: 1; border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #f4f4f4; text-align: center;">
+                        <i class="fa-brands fa-whatsapp" style="font-size: 40px; color: #25D366; margin-bottom: 10px;"></i>
+                        <h4 style="margin-bottom: 10px;">Automação de WhatsApp</h4>
+                        <p style="font-size: 11px; color: #666; margin-bottom: 15px;">Escaneie o QR Code abaixo com o WhatsApp do escritório para habilitar o envio de lembretes e cobranças.</p>
+                        <div style="width: 150px; height: 150px; background: #fff; border: 2px dashed #ccc; margin: 0 auto; display: flex; justify-content: center; align-items: center; border-radius: 8px;">
+                            <span style="font-size: 10px; color: #999;">[AGUARDANDO QR CODE DO SERVIDOR]</span>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <span style="font-size: 11px; font-weight: bold; color: #d9534f;"><i class="fa-solid fa-circle-xmark"></i> Status: Desconectado</span>
+                        </div>
+                        <button class="btn btn-black" style="background: #25D366; margin-top: 15px; width: 100%; font-size: 11px; border: none; color: #fff; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="alert('Conectando ao servidor Baileys/Venom para gerar QR Code...')">GERAR NOVO QR CODE</button>
+                    </div>
+                    <div style="flex: 1; border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #fdfdfd;">
+                        <h4 style="margin-bottom: 15px; text-align: center;"><i class="fa-solid fa-at"></i> Servidor de E-mail (SMTP)</h4>
+                        <div class="fields-grid" style="grid-template-columns: 1fr;">
+                            <div><label>E-mail Remetente</label><input type="email" placeholder="contato@seuescritorio.com.br"></div>
+                            <div><label>Servidor SMTP</label><input type="text" placeholder="smtp.hostgator.com.br"></div>
+                            <div style="display: flex; gap: 10px;">
+                                <div style="flex: 1;"><label>Porta</label><input type="text" placeholder="465 ou 587"></div>
+                                <div style="flex: 1;"><label>Segurança</label>
+                                    <select>
+                                        <option>SSL/TLS</option>
+                                        <option>STARTTLS</option>
+                                        <option>Nenhuma</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div><label>Senha do E-mail</label><input type="password" placeholder="********"></div>
+                        </div>
+                        <button class="btn btn-black" style="margin-top: 15px; width: 100%; font-size: 11px; border: none; padding: 10px; color: #fff; font-weight: bold; border-radius: 4px; cursor: pointer;" onclick="alert('Credenciais salvas com sucesso!')">SALVAR CONFIGURAÇÕES DE E-MAIL</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        window.onload = function() {
+            const hora = new Date().getHours();
+            let msg = "Bom dia";
+            if (hora >= 12 && hora < 18) msg = "Boa tarde";
+            else if (hora >= 18) msg = "Boa noite";
+            
+            const nomeUsuario = "Vicente"; 
+            
+            const saudacaoEl = document.getElementById('saudacao');
+            if(saudacaoEl) saudacaoEl.innerText = `${msg}, ${nomeUsuario}!`;
+            
+            const dataHojeEl = document.getElementById('data-hoje');
+            if(dataHojeEl) {
+                const opcoes = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dataHojeEl.innerText = "Hoje é " + new Date().toLocaleDateString('pt-BR', opcoes);
+            }
+        };
+
+        function mudarAba(idAba, elemento) {
+            document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('ativo'));
+            
+            document.getElementById(idAba).classList.add('ativa');
+            if(elemento && elemento.classList.contains('nav-item')) elemento.classList.add('ativo');
+        }
+
+        // Função do Dashboard para atalho direto ao Processo
+        function abrirAtalhoProcesso(numeroProcesso, idSubTela, idSubNav) {
+            mudarAba('processos', document.getElementById('menu_processos'));
+            
+            document.getElementById('nav_processos').style.display = 'flex';
+            document.getElementById('tela_busca_processos').style.display = 'none';
+            document.getElementById('botoes_acao_processo').style.display = 'flex';
+            
+            const subNavs = document.getElementById('nav_processos').querySelectorAll('span');
+            subNavs.forEach(s => s.classList.remove('disabled', 'active'));
+            
+            document.getElementById('proc_numero').value = numeroProcesso;
+            
+            document.querySelectorAll('#processos > .form-container').forEach(tela => tela.style.display = 'none');
+            document.getElementById(idSubTela).style.display = 'block';
+            document.getElementById(idSubNav).classList.add('active');
+        }
+
+        function acessarEquipe(elemento) {
+            const isAdmin = confirm("Área restrita a Administradores.\nSimular login como Administrador para gerenciar Equipe?");
+            if(isAdmin) { mudarAba('equipe', elemento); } 
+            else { alert("Acesso Negado."); }
+        }
+
+        function acessarConfiguracoes(elemento) {
+            const isAdmin = confirm("Apenas Administradores podem acessar as configurações.\nSimular login como Administrador?");
+            if(isAdmin) { 
+                mudarAba('configuracoes', elemento); 
+                mostrarSubTelaConfig('tela_config_modelos', document.querySelector('#configuracoes .sub-nav span'));
+            } 
+            else { alert("Acesso Negado."); }
+        }
+
+        function mostrarSubTelaConfig(idTela, elemento) {
+            document.getElementById('tela_config_modelos').style.display = 'none';
+            document.getElementById('tela_config_import').style.display = 'none';
+            if(document.getElementById('tela_config_integracoes')) document.getElementById('tela_config_integracoes').style.display = 'none';
+            if(document.getElementById('tela_config_comunicacao')) document.getElementById('tela_config_comunicacao').style.display = 'none';
+            
+            document.getElementById(idTela).style.display = 'block';
+
+            if(elemento && elemento.parentElement.classList.contains('sub-nav')) {
+                elemento.parentElement.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+                elemento.classList.add('active');
+            }
+        }
+
+        function acessarFinanceiro(elemento) {
+            const isAdmin = confirm("Apenas Administradores podem acessar o Financeiro.\nSimular login como Administrador?");
+            if(isAdmin) { 
+                mudarAba('financeiro', elemento); 
+                mostrarSubTelaFinanceiro('tela_fin_painel', document.querySelector('#financeiro .sub-nav span'));
+            } 
+            else { alert("Acesso Negado. Você não tem permissão para visualizar dados financeiros."); }
+        }
+
+        function mostrarSubTelaFinanceiro(idTela, elemento) {
+            document.getElementById('tela_fin_painel').style.display = 'none';
+            document.getElementById('tela_fin_recebimentos').style.display = 'none';
+            document.getElementById('tela_fin_despesas').style.display = 'none';
+            document.getElementById('tela_fin_movimentacoes').style.display = 'none';
+            document.getElementById('tela_fin_transferencias').style.display = 'none';
+            document.getElementById('tela_fin_receitas_outras').style.display = 'none';
+            document.getElementById('tela_fin_relatorios').style.display = 'none';
+            if(document.getElementById('tela_fin_cobranca')) document.getElementById('tela_fin_cobranca').style.display = 'none';
+            
+            document.getElementById(idTela).style.display = 'block';
+
+            if(elemento && elemento.parentElement.classList.contains('sub-nav')) {
+                elemento.parentElement.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+                elemento.classList.add('active');
+            }
+        }
+
+        function mostrarSubTela(idTela, elemento) {
+            document.getElementById('tela_formulario_cliente').style.display = 'none';
+            document.getElementById('tela_info_adicionais').style.display = 'none';
+            document.getElementById('tela_busca_cliente').style.display = 'none';
+            document.getElementById('tela_listagem_processos').style.display = 'none';
+            document.getElementById('tela_documentos_cliente').style.display = 'none';
+            
+            document.getElementById(idTela).style.display = 'block';
+
+            if(elemento && elemento.parentElement.classList.contains('sub-nav')) {
+                elemento.parentElement.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+                elemento.classList.add('active');
+            }
+        }
+
+        function toggleRepresentacao(tipo) {
+            const selectRep = document.getElementById('tipoRepresentacao');
+            if(tipo === 'juridica') { selectRep.value = 'representante_legal'; } 
+            else { selectRep.value = 'nenhuma'; }
+        }
+
+        function iniciarNovoCliente() {
+            mostrarSubTela('tela_formulario_cliente', document.querySelector('#clientes .sub-nav span'));
+            
+            const dataAtual = new Date();
+            document.getElementById('dataAbertura').innerText = dataAtual.toLocaleDateString() + ' às ' + dataAtual.toLocaleTimeString();
+            document.getElementById('nomeAtendenteLogado').innerText = "Dr. Vicente";
+            
+            registrarAcaoAutomatica("Início de Novo Cadastro");
+        }
+
+        function registrarAcaoAutomatica(acaoRealizada) {
+            const areaLog = document.getElementById('areaDeLogs');
+            const msgSemLog = document.getElementById('msgSemLog');
+            if(msgSemLog) msgSemLog.style.display = 'none';
+
+            const atendente = document.getElementById('nomeAtendenteLogado') ? document.getElementById('nomeAtendenteLogado').innerText : "Sistema";
+            const dataHora = new Date().toLocaleString();
+            
+            if(areaLog) {
+                const logEntry = `<p style="border-bottom: 1px solid #ddd; padding: 8px 0; margin-bottom: 5px;">
+                    <strong style="color:#c89145;">[${dataHora}]</strong> 
+                    <b>Atendente:</b> ${atendente} | <b>Ação:</b> ${acaoRealizada}
+                </p>`;
+                areaLog.innerHTML = logEntry + areaLog.innerHTML;
+            }
+        }
+
+        async function salvarEGravarLog() {
+            const dadosCliente = {
+                nome: document.getElementById('nomeCliente').value,
+                cpf: document.getElementById('cpfCliente').value || null,
+                tipo: document.querySelector('input[name="tipo"]:checked') ? document.querySelector('input[name="tipo"]:checked').value : 'fisica',
+                email: document.getElementById('emailCliente').value || null,
+                celular: document.getElementById('telefoneCliente') ? document.getElementById('telefoneCliente').value : null,
+                categoria: document.getElementById('categoriaCliente').value,
+                status: document.getElementById('statusCliente').value
+            };
+
+            if (!dadosCliente.nome || dadosCliente.nome.trim() === "") {
+                alert("Por favor, preencha pelo menos o Nome do cliente.");
+                return;
+            }
+
+            const btnSalvar = document.getElementById('btn_salvar_cli');
+            btnSalvar.innerText = "⏳ SALVANDO...";
+            btnSalvar.disabled = true;
+
+            try {
+                const resposta = await fetch('/api/clientes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dadosCliente)
+                });
+
+                if (resposta.ok) {
+                    alert("✅ Cliente salvo com sucesso no Banco de Dados!");
+                    registrarAcaoAutomatica(`Salvou a Ficha do Cliente: ${dadosCliente.nome}.`);
+                    cancelarCadastro();
+                } else {
+                    const erroData = await resposta.json();
+                    console.error("Erro do servidor:", erroData);
+                    alert("❌ Erro ao salvar no banco. Verifique o terminal.");
+                }
+            } catch (erro) {
+                console.error("Erro de rede:", erro);
+                alert("❌ Erro de conexão com o servidor.");
+            } finally {
+                btnSalvar.innerText = "SALVAR DADOS";
+                btnSalvar.disabled = false;
+            }
+        }
+
+        function cancelarCadastro() {
+            document.getElementById('nomeCliente').value = "";
+            document.getElementById('cpfCliente').value = "";
+            document.getElementById('emailCliente').value = "";
+            if (document.getElementById('telefoneCliente')) document.getElementById('telefoneCliente').value = "";
+            document.getElementById('obsEncaminhamento').value = "";
+            
+            mostrarSubTela('tela_busca_cliente');
+            
+            const subNavs = document.querySelector('#clientes .sub-nav');
+            if (subNavs) {
+                subNavs.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+            }
+        }
+
+        function salvarInfoAdicionais() {
+            registrarAcaoAutomatica("Salvou Informações Adicionais.");
+            alert("Informações adicionais gravadas!");
+        }
+
+        let imagemBase64 = "";
+
+        function carregarFotoArquivo(event) {
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagemBase64 = e.target.result;
+                    document.getElementById('fotoContainer').innerHTML = `<img src="${imagemBase64}" alt="Foto Cliente">`;
+                    registrarAcaoAutomatica("Fez upload da foto do cliente.");
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        let streamWebcam = null;
+        function abrirWebcam() {
+            const video = document.getElementById('videoWebcam');
+            const btnTirar = document.getElementById('btnCapturar');
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    streamWebcam = stream;
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                    btnTirar.style.display = 'block';
+                })
+                .catch(err => {
+                    alert("Erro ao acessar webcam. Verifique as permissões.");
+                });
+        }
+
+        function capturarFoto() {
+            const video = document.getElementById('videoWebcam');
+            const canvas = document.getElementById('canvasWebcam');
+            const btnTirar = document.getElementById('btnCapturar');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            imagemBase64 = canvas.toDataURL('image/png');
+            document.getElementById('fotoContainer').innerHTML = `<img src="${imagemBase64}" alt="Foto Cliente">`;
+            
+            if(streamWebcam) streamWebcam.getTracks().forEach(track => track.stop());
+            video.style.display = 'none';
+            btnTirar.style.display = 'none';
+            registrarAcaoAutomatica("Capturou foto do cliente via Webcam.");
+        }
+
+        function imprimirFichaAtendimento() {
+            registrarAcaoAutomatica("Realizou a Impressão da Ficha de Atendimento.");
+            
+            const nome = document.getElementById('nomeCliente').value || "Não informado";
+            const cpf = document.getElementById('cpfCliente').value || "Não informado";
+            const procedimento = document.getElementById('descProcedimento').value || "Nenhuma descrição fornecida.";
+            const reqCliente = document.getElementById('reqCliente').value || "Nenhuma solicitação anotada.";
+            const documentos = document.getElementById('listaDocumentos').value || "Nenhum documento listado.";
+            const dataHora = new Date().toLocaleString();
+            const atendente = document.getElementById('nomeAtendenteLogado').innerText;
+
+            const tagFoto = imagemBase64 
+                ? `<img src="${imagemBase64}" style="width:100px; height:100px; object-fit:cover; border-radius:8px; border:1px solid #ccc;">` 
+                : `<div style="width:100px; height:100px; border:1px dashed #ccc; display:flex; align-items:center; justify-content:center; font-size:10px; color:#999;">Sem Foto</div>`;
+
+            const conteudoFicha = `
+                <div style="font-family: 'Segoe UI', Tahoma, sans-serif; padding: 30px; color: #333;">
+                    <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px;">
+                        <h2 style="margin: 0; text-transform: uppercase;">FICHA DE ATENDIMENTO E REQUERIMENTOS</h2>
+                        <p style="margin: 5px 0 0 0; font-size: 14px; color: #555;">Data/Hora: ${dataHora} | Atendente: ${atendente}</p>
+                    </div>
+                    
+                    <h3 style="background: #eee; padding: 8px; border-radius: 4px;">1. IDENTIFICAÇÃO DO CLIENTE</h3>
+                    <div style="display: flex; gap: 20px; align-items: flex-start;">
+                        ${tagFoto}
+                        <div>
+                            <p style="margin:0 0 5px 0;"><strong>Nome:</strong> ${nome}</p>
+                            <p style="margin:0;"><strong>CPF:</strong> ${cpf}</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style="background: #eee; padding: 8px; border-radius: 4px; margin-top: 20px;">2. DETALHES DO PROCEDIMENTO</h3>
+                    <p style="white-space: pre-wrap; line-height: 1.5;">${procedimento}</p>
+                    
+                    <h3 style="background: #eee; padding: 8px; border-radius: 4px; margin-top: 20px;">3. O QUE PRECISAMOS DO CLIENTE?</h3>
+                    <p style="white-space: pre-wrap; line-height: 1.5;">${reqCliente}</p>
+                    
+                    <h3 style="background: #eee; padding: 8px; border-radius: 4px; margin-top: 20px;">4. LISTA DE DOCUMENTOS</h3>
+                    <p style="white-space: pre-wrap; line-height: 1.5;">${documentos}</p>
+                    
+                    <div style="text-align: center; margin-top: 80px;">
+                        <p>_________________________________________________________</p>
+                        <p style="margin-top: 5px;"><strong>${nome}</strong></p>
+                        <p style="font-size: 12px; color: #777;">Assinatura do Cliente / Responsável</p>
+                    </div>
+                </div>
+            `;
+
+            const janelaImpressao = window.open('', '', 'width=800,height=800');
+            janelaImpressao.document.write('<html><head><title>Imprimir Ficha</title></head><body>');
+            janelaImpressao.document.write(conteudoFicha);
+            janelaImpressao.document.write('</body></html>');
+            janelaImpressao.document.close();
+            
+            setTimeout(() => { janelaImpressao.print(); }, 500);
+        }
+
+        function mostrarSubTelaProcessos(idTela, elemento) {
+            if(elemento && elemento.classList.contains('disabled')) {
+                alert("Bloqueado: Você precisa SALVAR os Dados Gerais do processo primeiro antes de acessar as demais abas.");
+                return;
+            }
+
+            document.getElementById('tela_busca_processos').style.display = 'none';
+            document.getElementById('tela_dados_gerais_processos').style.display = 'none';
+            document.getElementById('tela_anotacoes_processos').style.display = 'none';
+            document.getElementById('tela_andamento_processos').style.display = 'none';
+            document.getElementById('tela_pericias_processos').style.display = 'none';
+            document.getElementById('tela_audiencias_processos').style.display = 'none';
+            document.getElementById('tela_mov_interna_processos').style.display = 'none';
+            document.getElementById('tela_documentos_processos').style.display = 'none';
+            document.getElementById('tela_custas_processos').style.display = 'none';
+            document.getElementById('tela_honorarios_processos').style.display = 'none';
+            document.getElementById('tela_recebimentos_processos').style.display = 'none';
+            
+            document.getElementById(idTela).style.display = 'block';
+            document.getElementById('botoes_acao_processo').style.display = 'flex';
+
+            if(elemento && elemento.parentElement.classList.contains('sub-nav')) {
+                elemento.parentElement.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+                elemento.classList.add('active');
+            }
+        }
+
+        function iniciarNovoProcesso() {
+            document.getElementById('tela_busca_processos').style.display = 'none';
+            document.getElementById('nav_processos').style.display = 'flex';
+            
+            const subNavs = document.getElementById('nav_processos').querySelectorAll('span');
+            subNavs.forEach((s, index) => {
+                if(index > 0) s.classList.add('disabled');
+            });
+
+            mostrarSubTelaProcessos('tela_dados_gerais_processos', subNavs[0]);
+            document.getElementById('proc_numero').value = ''; 
+        }
+
+        function cancelarProcesso() {
+            document.getElementById('nav_processos').style.display = 'none';
+            document.getElementById('botoes_acao_processo').style.display = 'none';
+            
+            document.getElementById('tela_dados_gerais_processos').style.display = 'none';
+            document.getElementById('tela_anotacoes_processos').style.display = 'none';
+            document.getElementById('tela_andamento_processos').style.display = 'none';
+            document.getElementById('tela_pericias_processos').style.display = 'none';
+            document.getElementById('tela_audiencias_processos').style.display = 'none';
+            document.getElementById('tela_mov_interna_processos').style.display = 'none';
+            document.getElementById('tela_documentos_processos').style.display = 'none';
+            document.getElementById('tela_custas_processos').style.display = 'none';
+            document.getElementById('tela_honorarios_processos').style.display = 'none';
+            document.getElementById('tela_recebimentos_processos').style.display = 'none';
+            
+            document.getElementById('tela_busca_processos').style.display = 'block';
+        }
+
+        function salvarProcesso() {
+            alert("Processo salvo com sucesso!\nAs demais abas (Anotações, Andamentos, Custas, etc.) foram liberadas.");
+            
+            const subNavs = document.getElementById('nav_processos').querySelectorAll('span');
+            subNavs.forEach(s => s.classList.remove('disabled'));
+            
+            registrarAcaoAutomatica("Cadastrou/Salvou o processo no sistema.");
+        }
+
+        function abrirDetalhesProcesso(numeroProcesso) {
+            registrarAcaoAutomatica("Acessou processo " + numeroProcesso);
+            mudarAba('processos', document.querySelector('.nav-aba-processos'));
+            iniciarNovoProcesso();
+            
+            const subNavs = document.getElementById('nav_processos').querySelectorAll('span');
+            subNavs.forEach(s => s.classList.remove('disabled'));
+            
+            document.getElementById('proc_numero').value = numeroProcesso;
+        }
+
+        function simularUploadGED() {
+            alert("Abre a janela do PC para enviar PDF, Imagens (RG, CNH) para a pasta digital.");
+        }
+
+        function gerarWordCliente() {
+            const modelo = document.getElementById('modeloWordParaGerar').options[document.getElementById('modeloWordParaGerar').selectedIndex].text;
+            const cliente = document.getElementById('nomeCliente').value || "Cliente";
+            registrarAcaoAutomatica(`Gerou documento Word: ${modelo}`);
+            alert(`Processando o arquivo Word no servidor...\nInjetando as tags (@_NOME, etc) para o cliente ${cliente}.\nDownload iniciará em breve!`);
+        }
+
+        function enviarMensagemAudiencia() {
+            const data = document.getElementById('proc_aud_data').value || '[DATA]';
+            const hora = document.getElementById('proc_aud_hora').value || '[HORA]';
+            const local = document.getElementById('proc_aud_local').value || '[LOCAL/LINK]';
+            
+            // Aqui simulamos pegar o telefone do banco de dados do cliente vinculado ao processo
+            const zap = prompt("Confirme o número de WhatsApp do cliente:", "5584999999999");
+            if(!zap) return;
+            
+            const mensagem = `Olá, o escritório SAFC informa que sua audiência foi agendada para o dia ${data} às ${hora}. Local/Link: ${local}. Por favor, confirme o recebimento.`;
+            
+            const numeroLimpo = zap.replace(/\D/g,'');
+            window.open(`https://wa.me/${numeroLimpo}?text=${encodeURIComponent(mensagem)}`, '_blank');
+            registrarAcaoAutomatica("Enviou notificação de audiência via WhatsApp.");
+        }
+
+        function enviarCobrancaPix() {
+            const cliente = document.getElementById('pix_cliente').value || "Cliente";
+            const zap = document.getElementById('pix_whatsapp').value;
+            const valor = document.getElementById('pix_valor').value || "0,00";
+            const desc = document.getElementById('pix_desc').value || "Honorários advocatícios";
+
+            if (!zap) {
+                alert("Por favor, preencha o WhatsApp do cliente para enviar a cobrança.");
+                return;
+            }
+
+            const linkNubank = "https://nubank.com.br/cobrar/d9jqd/6a341b4f-1724-4769-9709-13da39d1ac41";
+            
+            const msg = `Olá ${cliente}! \n\nSegue a cobrança referente a: *${desc}* no valor de *R$ ${valor}*.\n\nPara me transferir pela conta do Nubank ou de outros bancos pelo Pix, entre no link abaixo:\n\n${linkNubank}`;
+            
+            const numeroLimpo = zap.replace(/\D/g,'');
+            window.open(`https://wa.me/55${numeroLimpo}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+    </script>
+</body>
+</html>
